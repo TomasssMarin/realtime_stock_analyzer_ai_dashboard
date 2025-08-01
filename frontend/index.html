@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stock Analyzer AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h2>Enter Ticker Symbol:</h2>
+    <input type="text" id="symbol" placeholder="AAPL" />
+    <button onclick="fetchData()">Fetch</button>
+    <h3>Stock Price History</h3>
+    <canvas id="historyChart"></canvas>
+    <h3>Forecast</h3>
+    <canvas id="forecastChart"></canvas>
+    <script>
+        async function fetchData() {
+            const symbol = document.getElementById("symbol").value;
+            const historyRes = await fetch("http://localhost:8000/history", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({symbol})
+            });
+            const history = await historyRes.json();
+            const ctx1 = document.getElementById("historyChart").getContext("2d");
+            new Chart(ctx1, {
+                type: "line",
+                data: {
+                    labels: history.map(x => x.Date),
+                    datasets: [{
+                        label: "Close",
+                        data: history.map(x => x.Close),
+                        borderColor: "blue"
+                    }]
+                }
+            });
+
+            const forecastRes = await fetch("http://localhost:8000/forecast", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({symbol})
+            });
+            const forecast = await forecastRes.json();
+            const ctx2 = document.getElementById("forecastChart").getContext("2d");
+            new Chart(ctx2, {
+                type: "line",
+                data: {
+                    labels: forecast.map(x => x.ds),
+                    datasets: [{
+                        label: "Forecast",
+                        data: forecast.map(x => x.yhat),
+                        borderColor: "green"
+                    }]
+                }
+            });
+        }
+    </script>
+</body>
+</html>
